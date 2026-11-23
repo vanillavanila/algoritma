@@ -1,14 +1,3 @@
-
-
-# data_karyawaan = {
-#     "1000001": {"nama": "Bambang Pamungkas", "jabatan": "Teknisi", "jam": 160},
-#     "2000002": {"nama": "Gio Nanda", "jabatan": "Supervisor", "jam": 170},
-#     "3000003": {"nama": "Luna", "jabatan": "Administrasi", "jam": 175}
-# }
-
-
-
-
 def hitung_gaji(nik, nama, jabatan_karyawan, jam_kerja):
     if jabatan_karyawan == 'teknisi':
         tarif = 35000
@@ -22,7 +11,7 @@ def hitung_gaji(nik, nama, jabatan_karyawan, jam_kerja):
 
     if jam_kerja > 160:
         jam_normal = 160
-        lembur = jam_kerja - jam_normal
+        lembur = jam_kerja - 160
     else:
         jam_normal = jam_kerja
         lembur = 0
@@ -30,8 +19,8 @@ def hitung_gaji(nik, nama, jabatan_karyawan, jam_kerja):
     gaji_pokok = jam_normal * tarif
     bonus = lembur * tarif * 1.5
     subtotal = gaji_pokok + bonus
-    pajak = subtotal * 0.05
-    gaji_bersih = subtotal -pajak
+    pajak = subtotal * 0.005
+    gaji_bersih = subtotal - pajak
     
 
     print(f"="* 20, "Laporan Gaji", "=" * 20)
@@ -66,4 +55,3 @@ while aktif:
         print("makasih")
         aktif = False
         
-    

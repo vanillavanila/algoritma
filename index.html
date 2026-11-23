@@ -24,46 +24,91 @@
   font-optical-sizing: auto;
   font-style: normal;
 }
+
+form{
+    padding: 20px 20px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+    gap: 5px;
+    border:2px solid black;
+}
+input{
+    width: 80%;
+    padding: 10px;
+}
+legend{
+    text-align: start;
+    font-size: 15px;
+}
     </style>
 </head>
 <body>
     <table border="1" class="cinzel">
-        <h1> === Daftar Menu === </h1>
+        <h1> === Daftar gaji === </h1>
         <thead>
             <tr>
                 <th>No</th>
-                <th>Nama Menu</th>
-                <th>Harga</th>
+                <th>Nama</th>
+                <th>NIK</th>
+                <th>Jabatan</th>
+                <th>Tarif</th>
+                
             </tr>
         </thead>
         <tbody>
             <tr>
                 <td>1</td>
-                <td>Ayam</td>
-                <td>Rp. 10.000</td>
+                <td>Indra</td>
+                <td>00001</td>
+                <td>Teknisi</td>
+                <td>Rp.35.000</td>          
             </tr>
-            <tr>
+             <tr>
                 <td>2</td>
-                <td>Bakso</td>
-                <td>Rp. 15.000</td>
+                <td>Ramadani</td>
+                <td>00002</td>
+                <td>Administrasi</td>
+                <td>Rp.25.000</td>          
             </tr>
-            <tr>
+             <tr>
                 <td>3</td>
-                <td>Mie</td>
-                <td>Rp. 5.000</td>
+                <td>Dra</td>
+                <td>00003</td>
+                <td>Supervisor</td>
+                <td>Rp.50.000</td>          
             </tr>
         </tbody>
     </table>
     <br>
     <hr>
-    <form action="" id="form" >
-        <input type="text" name="pesanan" id="pesanan">
-        <input type=" number" name="jumlah" id="jumlah">
-        <button type="submit">kirim</button>
+    <form action="">
+        <legend>
+            NIK
+        </legend>
+        <input type="text" name="NIK" placeholder="Masukan NIK: " id="nik">
+        <legend>
+            Nama
+        </legend>
+        <input type="text" name="nama" placeholder="Masukan Nama: " id="nama">
+        <legend>
+            Jabatan
+        </legend>
+        <input type="text" name="jabatan" placeholder="Masukan Jabatan: " id="jabatan">
+        <legend>
+            Tarif
+        </legend>
+        <input type="text" name="tarid" placeholder="Masukan Tarif: " id="tarif">
+        <legend>
+            Jam Kerja
+        </legend>
+        <input type="text" name="jam_kerja" placeholder="Masukan jam Kerja" id="jam_kerja">
+        <legend>
+            Lemur
+        </legend>
+        <input type="text" name="lemur" placeholder="Masukan jam lembur: " id="lembuur">
     </form>
-    <div class="nota">
-        <p id="cetak"></p>
-    </div>
     <script src="main.js"></script>
 </body>
 </html>
