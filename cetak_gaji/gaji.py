@@ -19,7 +19,7 @@ def hitung_gaji(nik, nama, jabatan_karyawan, jam_kerja):
     gaji_pokok = jam_normal * tarif
     bonus = lembur * tarif * 1.5
     subtotal = gaji_pokok + bonus
-    pajak = subtotal * 0.005
+    pajak = subtotal * 0.05
     gaji_bersih = subtotal - pajak
     
 

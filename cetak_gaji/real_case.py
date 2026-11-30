@@ -1,5 +1,4 @@
 import datetime
-
 data_karyawan = {
     12345: {"nik": "12345", "nama": "Indra", "jabatan": "Teknisi"},
     23456: {"nik": "23456", "nama": "Ramadani", "jabatan": "Administrasi"},
@@ -12,9 +11,7 @@ print("SILAHKAN MASUKAN DATA KARYAWAN")
 print("|-|" * 10)
 print("=" * 30)
 
-
 def penggajian():
-
 
     try:
         nik = int(input("Masukan NIK: "))
@@ -22,9 +19,7 @@ def penggajian():
         print("NIK hanya berupa angka! ")
         return True
 
-
     if nik in data_karyawan:
-
 
         panggil_nik = data_karyawan[nik]
         print(f"Karyawan dengan NIK {panggil_nik['nik']} ditemukan")
@@ -39,6 +34,7 @@ def penggajian():
             print("Masukan angka saja! ")
             return True
 
+        jam_ketentuan = 160
         if panggil_nik["jabatan"] == "Teknisi":
             tarif = 30000
         elif panggil_nik["jabatan"] == "Administrasi":
@@ -49,32 +45,40 @@ def penggajian():
             print("Jabtan tidak ada")
             return False
 
+        lama_kerja  = jam_kerja
         if jam_kerja > 160:
             jam_normal = 160
-            lembur = jam_kerja - jam_normal
+            lembur = lama_kerja - 160
         else:
-            jam_normal = jam_kerja
+            jam_normal = lama_kerja
             lembur = 0
 
-        gaji = jam_normal * tarif
-        bonus = gaji * lembur * 1.5
-        subtotal = gaji + bonus
+        gaji_pokok = jam_normal * tarif
+        tarif_lembur = tarif * 1.5
+        upah_lembur = lembur * tarif_lembur
 
+        subtotal = gaji_pokok + upah_lembur
         pajak = subtotal * 0.05
-
         total_gaji = subtotal - pajak
 
         print(f"jam kerja {jam_kerja}")
-        print(f"jam normal {jam_normal}")
+        print(f"jam normal {jam_ketentuan}")
         print(f"lembur {lembur} jam")
-        print(f"gaji awal {gaji}")
-        print(f"gaji awal + bonus {bonus}")
+        print(f"gaji awal {gaji_pokok}")
+        print(f"gaji awal + bonus {upah_lembur}")
+        print(f"pajak {pajak}")
         print(f"gaji awal sebelum pajak {subtotal}")
         print(f"gaji setelah pajak {total_gaji}")
-
-
-        
+    
     else:
         print("karyawan tidak ditemukan")
+        return True
 
-penggajian()
+while True:
+    lanjut = penggajian()
+
+    question = input("Lanjut apa nggak? (y/n): ")
+
+    if question == 'n':
+        print("Makasih!")
+        break
