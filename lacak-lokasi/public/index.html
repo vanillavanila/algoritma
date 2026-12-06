@@ -43,9 +43,10 @@
         #status {
             font-weight: bold;
         }
-        .p{
+        .p {
             border: 1px solid black;
-            padding: 20px 10px;
+            padding: 12px 16px;
+            margin-top: 16px;
             text-align: center;
             border-radius: 10px;
         }
@@ -72,10 +73,11 @@
                         <td id="akurasi">-</td>
                     </tr>
                 </tbody>
-                <div class="p">
-                    <p id="full_lokasi"></p>
-                </div>
             </table>
+
+            <div class="p">
+                <p id="full_lokasi">-</p>
+            </div>
         </div>
     </div>
 
@@ -100,8 +102,10 @@
             document.getElementById("lat").innerHTML = lat;
             document.getElementById("long").innerHTML = lon;
             document.getElementById("akurasi").innerHTML = akurasi + " meter";
+            document.getElementById("full_lokasi").innerHTML = `${lat},${lon}`;
 
-            document.getElementById("full_lokasi").innerHTML = (`${lat},${lon}`);
+            // Kirim data ke backend SQLite
+            kirimLokasiKeServer(position);
         }
 
         function gagal(error) {
@@ -119,6 +123,35 @@
                 default:
                     status.innerHTML = "Gagal: terjadi kesalahan yang tidak diketahui.";
                     break;
+            }
+        }
+
+        async function kirimLokasiKeServer(position) {
+            const payload = {
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+                accuracy: position.coords.accuracy,
+                waktu: new Date(position.timestamp).toISOString()
+            };
+
+            try {
+                const response = await fetch("/api/simpan-lokasi", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                const hasil = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(hasil.message || "Gagal menyimpan lokasi");
+                }
+
+                console.log("Tersimpan di database:", hasil);
+            } catch (error) {
+                console.error("Error saat fetch:", error.message);
             }
         }
     </script>
