@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cek Lokasi</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            width: 100%;
+            min-height: 100vh;
+            font-family: Arial, sans-serif;
+        }
+        .container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            min-height: 100vh;
+            gap: 20px;
+        }
+        button {
+            background: blue;
+            color: white;
+            border: none;
+            text-align: center;
+            padding: 16px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        table {
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ccc;
+            padding: 8px 14px;
+            text-align: center;
+        }
+        #status {
+            font-weight: bold;
+        }
+        .p{
+            border: 1px solid black;
+            padding: 20px 10px;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <button onclick="getLokasi()">Klik untuk cek lokasi</button>
+        <p id="status"></p>
+
+        <div id="hasil_lokasi">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Latitude</th>
+                        <th>Longitude</th>
+                        <th>Tingkat Akurasi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td id="lat">-</td>
+                        <td id="long">-</td>
+                        <td id="akurasi">-</td>
+                    </tr>
+                </tbody>
+                <div class="p">
+                    <p id="full_lokasi"></p>
+                </div>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        function getLokasi() {
+            var status = document.getElementById("status");
+
+            if (navigator.geolocation) {
+                status.innerHTML = "Wait...";
+                navigator.geolocation.getCurrentPosition(berhasil, gagal);
+            } else {
+                status.innerHTML = "Browser tidak mendukung Geolocation.";
+            }
+        }
+
+        function berhasil(position) {
+            var lat = position.coords.latitude;
+            var lon = position.coords.longitude;
+            var akurasi = position.coords.accuracy;
+
+            document.getElementById("status").innerHTML = "Berhasil! Lokasi didapat.";
+            document.getElementById("lat").innerHTML = lat;
+            document.getElementById("long").innerHTML = lon;
+            document.getElementById("akurasi").innerHTML = akurasi + " meter";
+
+            document.getElementById("full_lokasi").innerHTML = (`${lat},${lon}`);
+        }
+
+        function gagal(error) {
+            var status = document.getElementById("status");
+            switch (error.code) {
+                case error.PERMISSION_DENIED:
+                    status.innerHTML = "Gagal: pengguna menolak akses lokasi.";
+                    break;
+                case error.POSITION_UNAVAILABLE:
+                    status.innerHTML = "Gagal: informasi lokasi tidak tersedia.";
+                    break;
+                case error.TIMEOUT:
+                    status.innerHTML = "Gagal: permintaan lokasi habis waktu (timeout).";
+                    break;
+                default:
+                    status.innerHTML = "Gagal: terjadi kesalahan yang tidak diketahui.";
+                    break;
+            }
+        }
+    </script>
+</body>
+</html>
