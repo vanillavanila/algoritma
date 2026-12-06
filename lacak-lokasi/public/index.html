@@ -127,33 +127,35 @@
         }
 
         async function kirimLokasiKeServer(position) {
-            const payload = {
-                latitude: position.coords.latitude,
-                longitude: position.coords.longitude,
-                accuracy: position.coords.accuracy,
-                waktu: new Date(position.timestamp).toISOString()
-            };
+    const status = document.getElementById("status");
+    const payload = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        accuracy: position.coords.accuracy,
+        waktu: new Date(position.timestamp).toISOString()
+    };
 
-            try {
-                const response = await fetch("/api/simpan-lokasi", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify(payload)
-                });
+    try {
+        const response = await fetch("/api/simpan-lokasi", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(payload)
+        });
 
-                const hasil = await response.json();
+        const hasil = await response.json();
 
-                if (!response.ok) {
-                    throw new Error(hasil.message || "Gagal menyimpan lokasi");
-                }
-
-                console.log("Tersimpan di database:", hasil);
-            } catch (error) {
-                console.error("Error saat fetch:", error.message);
-            }
+        if (!response.ok) {
+            throw new Error(hasil.message || "Gagal menyimpan lokasi");
         }
+
+        status.innerHTML = `Berhasil! Lokasi didapat & tersimpan (ID: ${hasil.id}).`;
+    } catch (error) {
+        status.innerHTML = `Lokasi didapat, tapi gagal simpan ke server: ${error.message}`;
+        console.error("Error saat fetch:", error.message);
+    }
+}
     </script>
 </body>
 </html>
