@@ -1,6 +1,6 @@
 const path = require("path");
 const express = require("express");
-const Database = require("better-sqlite3");
+const { createClient } = require("@libsql/client");
 
 const app = express();
 app.use(express.json());
@@ -8,21 +8,30 @@ app.use(express.json());
 // Layani file statis di folder public (termasuk public/index.html)
 app.use(express.static(path.join(__dirname, "public")));
 
-// Buka atau buat file database SQLite
-const db = new Database(path.join(__dirname, "lokasi.db"));
+// Koneksi ke database SQLite di Turso
+const db = createClient({
+    url: process.env.TURSO_DATABASE_URL,
+    authToken: process.env.TURSO_AUTH_TOKEN,
+});
 
-db.exec(`
-    CREATE TABLE IF NOT EXISTS riwayat_lokasi (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        latitude REAL NOT NULL,
-        longitude REAL NOT NULL,
-        accuracy REAL,
-        recorded_at TEXT NOT NULL
-    )
-`);
+let tableReady = false;
 
-app.post("/api/simpan-lokasi", (req, res) => {
-    const { latitude, longitude, accuracy, waktu } = req.body;
+async function ensureTable() {
+    if (tableReady) return;
+    await db.execute(`
+        CREATE TABLE IF NOT EXISTS riwayat_lokasi (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            latitude REAL NOT NULL,
+            longitude REAL NOT NULL,
+            accuracy REAL,
+            recorded_at TEXT NOT NULL
+        )
+    `);
+    tableReady = true;
+}
+
+app.post("/api/simpan-lokasi", async (req, res) => {
+    const { latitude, longitude, accuracy, waktu } = req.body || {};
 
     if (
         typeof latitude !== "number" ||
@@ -33,18 +42,32 @@ app.post("/api/simpan-lokasi", (req, res) => {
         return res.status(400).json({ message: "Koordinat tidak valid" });
     }
 
-    const recordedAt = waktu || new Date().toISOString();
-    const stmt = db.prepare(`
-        INSERT INTO riwayat_lokasi (latitude, longitude, accuracy, recorded_at)
-        VALUES (?, ?, ?, ?)
-    `);
+    try {
+        await ensureTable();
+        const recordedAt = waktu || new Date().toISOString();
 
-    const info = stmt.run(latitude, longitude, accuracy ?? null, recordedAt);
+        const result = await db.execute({
+            sql: `
+                INSERT INTO riwayat_lokasi (latitude, longitude, accuracy, recorded_at)
+                VALUES (?, ?, ?, ?)
+            `,
+            args: [latitude, longitude, accuracy ?? null, recordedAt],
+        });
 
-    res.status(201).json({
-        message: "Lokasi berhasil disimpan ke SQLite",
-        id: info.lastInsertRowid
-    });
+        res.status(201).json({
+            message: "Lokasi berhasil disimpan ke Turso (SQLite)",
+            id: Number(result.lastInsertRowid),
+        });
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ message: "Gagal menyimpan lokasi ke database" });
+    }
 });
 
-app.listen(3000, () => console.log("Server jalan di http://localhost:3000"));
+// Untuk dijalankan lokal saja (di Vercel akan memakai export app)
+if (require.main === module) {
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => console.log(`Server jalan di http://localhost:${PORT}`));
+}
+
+module.exports = app;
