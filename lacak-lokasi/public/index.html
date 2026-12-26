@@ -20,6 +20,7 @@
             flex-direction: column;
             min-height: 100vh;
             gap: 20px;
+            padding: 16px;
         }
         button {
             background: blue;
@@ -42,6 +43,7 @@
         }
         #status {
             font-weight: bold;
+            text-align: center;
         }
         .p {
             border: 1px solid black;
@@ -49,6 +51,12 @@
             margin-top: 16px;
             text-align: center;
             border-radius: 10px;
+        }
+        #hasil_verifikasi {
+            text-align: left;
+        }
+        #hasil_verifikasi p {
+            margin: 6px 0;
         }
     </style>
 </head>
@@ -78,6 +86,13 @@
             <div class="p">
                 <p id="full_lokasi">-</p>
             </div>
+
+            <div class="p" id="hasil_verifikasi">
+                <p>Jarak ke target: <strong id="jarak_target">-</strong></p>
+                <p>Status area: <strong id="status_area">-</strong></p>
+                <p>Skor risiko: <strong id="skor_risiko">-</strong></p>
+                <p>Catatan: <span id="alasan_risiko">-</span></p>
+            </div>
         </div>
     </div>
 
@@ -86,10 +101,14 @@
             var status = document.getElementById("status");
 
             if (navigator.geolocation) {
-                status.innerHTML = "Wait...";
-                navigator.geolocation.getCurrentPosition(berhasil, gagal);
+                status.textContent = "Wait...";
+                navigator.geolocation.getCurrentPosition(berhasil, gagal, {
+                    enableHighAccuracy: true,
+                    timeout: 10000,
+                    maximumAge: 0
+                });
             } else {
-                status.innerHTML = "Browser tidak mendukung Geolocation.";
+                status.textContent = "Browser tidak mendukung Geolocation.";
             }
         }
 
@@ -98,11 +117,11 @@
             var lon = position.coords.longitude;
             var akurasi = position.coords.accuracy;
 
-            document.getElementById("status").innerHTML = "Berhasil! Lokasi didapat.";
-            document.getElementById("lat").innerHTML = lat;
-            document.getElementById("long").innerHTML = lon;
-            document.getElementById("akurasi").innerHTML = akurasi + " meter";
-            document.getElementById("full_lokasi").innerHTML = `${lat},${lon}`;
+            document.getElementById("status").textContent = "Berhasil! Lokasi didapat.";
+            document.getElementById("lat").textContent = lat;
+            document.getElementById("long").textContent = lon;
+            document.getElementById("akurasi").textContent = akurasi + " meter";
+            document.getElementById("full_lokasi").textContent = `${lat},${lon}`;
 
             // Kirim data ke backend SQLite
             kirimLokasiKeServer(position);
@@ -112,50 +131,63 @@
             var status = document.getElementById("status");
             switch (error.code) {
                 case error.PERMISSION_DENIED:
-                    status.innerHTML = "Gagal: pengguna menolak akses lokasi.";
+                    status.textContent = "Gagal: pengguna menolak akses lokasi.";
                     break;
                 case error.POSITION_UNAVAILABLE:
-                    status.innerHTML = "Gagal: informasi lokasi tidak tersedia.";
+                    status.textContent = "Gagal: informasi lokasi tidak tersedia.";
                     break;
                 case error.TIMEOUT:
-                    status.innerHTML = "Gagal: permintaan lokasi habis waktu (timeout).";
+                    status.textContent = "Gagal: permintaan lokasi habis waktu (timeout).";
                     break;
                 default:
-                    status.innerHTML = "Gagal: terjadi kesalahan yang tidak diketahui.";
+                    status.textContent = "Gagal: terjadi kesalahan yang tidak diketahui.";
                     break;
             }
         }
 
         async function kirimLokasiKeServer(position) {
-    const status = document.getElementById("status");
-    const payload = {
-        latitude: position.coords.latitude,
-        longitude: position.coords.longitude,
-        accuracy: position.coords.accuracy,
-        waktu: new Date(position.timestamp).toISOString()
-    };
+            const status = document.getElementById("status");
+            const payload = {
+                latitude: position.coords.latitude,
+                longitude: position.coords.longitude,
+                accuracy: position.coords.accuracy,
+                waktu: new Date(position.timestamp).toISOString()
+            };
 
-    try {
-        const response = await fetch("/api/simpan-lokasi", {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify(payload)
-        });
+            try {
+                const response = await fetch("/api/simpan-lokasi", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(payload)
+                });
 
-        const hasil = await response.json();
+                const hasil = await response.json();
 
-        if (!response.ok) {
-            throw new Error(hasil.message || "Gagal menyimpan lokasi");
+                if (!response.ok) {
+                    throw new Error(hasil.message || "Gagal menyimpan lokasi");
+                }
+
+                status.textContent = `Berhasil! Lokasi didapat & tersimpan (ID: ${hasil.id}).`;
+
+                if (hasil.verifikasi) {
+                    const v = hasil.verifikasi;
+                    document.getElementById("jarak_target").textContent = `${v.jarakTargetMeter} meter`;
+                    document.getElementById("status_area").textContent = v.diDalamArea
+                        ? "Di dalam area"
+                        : "Di luar area";
+                    document.getElementById("skor_risiko").textContent = v.isSuspicious
+                        ? `${v.riskScore} (Mencurigakan)`
+                        : `${v.riskScore} (Aman)`;
+                    document.getElementById("alasan_risiko").textContent =
+                        v.reasons && v.reasons.length > 0 ? v.reasons.join(", ") : "Tidak ada anomali";
+                }
+            } catch (error) {
+                status.textContent = `Lokasi didapat, tapi gagal simpan ke server: ${error.message}`;
+                console.error("Error saat fetch:", error.message);
+            }
         }
-
-        status.innerHTML = `Berhasil! Lokasi didapat & tersimpan (ID: ${hasil.id}).`;
-    } catch (error) {
-        status.innerHTML = `Lokasi didapat, tapi gagal simpan ke server: ${error.message}`;
-        console.error("Error saat fetch:", error.message);
-    }
-}
     </script>
 </body>
 </html>
